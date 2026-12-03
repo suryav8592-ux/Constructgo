@@ -2,14 +2,18 @@
 Notification helper functions for ConstructGo.
 """
 
+from django.conf import settings
+
 from .models import Notification
 
 
 def sanitize_text(text):
     if not text:
         return text
-    # Strip characters outside BMP (e.g. 4-byte emojis) to prevent MySQL 1366 DataError on utf8 collations
-    return "".join(c for c in str(text) if ord(c) <= 0xFFFF)
+    text = str(text)
+    if settings.DB_ENGINE != 'mysql':
+        return text
+    return "".join(c for c in text if ord(c) <= 0xFFFF)
 
 
 def send_notification(user, title, message, notification_type="GENERAL", link=""):

@@ -3,10 +3,21 @@ from unittest.mock import MagicMock, patch
 
 from django.contrib.auth import get_user_model
 from django.urls import reverse
-from django.test import override_settings
+from django.test import SimpleTestCase, override_settings
 from rest_framework.test import APITestCase
 
+from accounts.notifications import sanitize_text
 from vehicles.models import Vehicle
+
+
+class NotificationTextSanitizationTests(SimpleTestCase):
+    @override_settings(DB_ENGINE="mysql")
+    def test_strips_characters_not_supported_by_mysql_utf8(self):
+        self.assertEqual(sanitize_text("Hello 👋"), "Hello ")
+
+    @override_settings(DB_ENGINE="postgresql")
+    def test_preserves_unicode_for_postgresql(self):
+        self.assertEqual(sanitize_text("Hello 👋"), "Hello 👋")
 
 
 class AssistantChatApiTests(APITestCase):

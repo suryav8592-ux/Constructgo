@@ -13,6 +13,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 import os
 import secrets
 from pathlib import Path
+from urllib.parse import parse_qs, unquote, urlparse
 
 from django.core.exceptions import ImproperlyConfigured
 
@@ -99,22 +100,68 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
-DB_ENGINE = os.getenv('DB_ENGINE', 'mysql').lower()
-if DB_ENGINE != 'mysql':
-    raise ImproperlyConfigured(
-        'ConstructGo requires MySQL. Set DB_ENGINE=mysql and configure the MySQL environment variables.'
-    )
+DB_ENGINE = os.getenv('DB_ENGINE', 'mysql').strip().lower()
+DATABASE_URL = os.getenv('DATABASE_URL', '').strip()
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.mysql',
-        'NAME': os.getenv('DB_NAME', 'constructgo_db'),
-        'USER': os.getenv('DB_USER', 'root'),
-        'PASSWORD': os.getenv('DB_PASSWORD', ''),
-        'HOST': os.getenv('DB_HOST', '127.0.0.1'),
-        'PORT': os.getenv('DB_PORT', '3306'),
+if DB_ENGINE == 'mysql':
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.mysql',
+            'NAME': os.getenv('DB_NAME', 'constructgo_db'),
+            'USER': os.getenv('DB_USER', 'root'),
+            'PASSWORD': os.getenv('DB_PASSWORD', ''),
+            'HOST': os.getenv('DB_HOST', '127.0.0.1'),
+            'PORT': os.getenv('DB_PORT', '3306'),
+        }
     }
-}
+elif DB_ENGINE in ('postgres', 'postgresql'):
+    if DATABASE_URL:
+        parsed_database_url = urlparse(DATABASE_URL)
+        if (
+            parsed_database_url.scheme not in ('postgres', 'postgresql')
+            or not parsed_database_url.hostname
+            or not parsed_database_url.path.strip('/')
+        ):
+            raise ImproperlyConfigured(
+                'DATABASE_URL must be a PostgreSQL connection URL with a database name.'
+            )
+        database_options = {
+            key: values[-1]
+            for key, values in parse_qs(parsed_database_url.query).items()
+        }
+        database_options.setdefault('sslmode', os.getenv('DB_SSLMODE', 'require'))
+        database_config = {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': unquote(parsed_database_url.path.lstrip('/')),
+            'USER': unquote(parsed_database_url.username or ''),
+            'PASSWORD': unquote(parsed_database_url.password or ''),
+            'HOST': parsed_database_url.hostname,
+            'PORT': str(parsed_database_url.port or 5432),
+            'OPTIONS': database_options,
+        }
+    else:
+        database_config = {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': os.getenv('DB_NAME', ''),
+            'USER': os.getenv('DB_USER', ''),
+            'PASSWORD': os.getenv('DB_PASSWORD', ''),
+            'HOST': os.getenv('DB_HOST', ''),
+            'PORT': os.getenv('DB_PORT', '5432'),
+            'OPTIONS': {'sslmode': os.getenv('DB_SSLMODE', 'require')},
+        }
+        missing_database_settings = [
+            key for key in ('NAME', 'USER', 'PASSWORD', 'HOST')
+            if not database_config[key]
+        ]
+        if missing_database_settings:
+            raise ImproperlyConfigured(
+                'Set DATABASE_URL or configure DB_NAME, DB_USER, DB_PASSWORD, and DB_HOST for PostgreSQL.'
+            )
+    DATABASES = {'default': database_config}
+else:
+    raise ImproperlyConfigured(
+        'DB_ENGINE must be mysql or postgresql.'
+    )
 
 OPENAI_API_KEY = os.getenv('OPENAI_API_KEY', '').strip()
 OPENAI_MODEL = os.getenv('OPENAI_MODEL', 'gpt-4.1-mini').strip()
