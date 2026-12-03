@@ -1,0 +1,68 @@
+:root {
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: #0f172a;
+  background: #f8fafc;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-optical-sizing: auto;
+  font-weight: 400;
+
+  /* Construction Machinery Theme (Industrial Slate & Caterpillar Amber) */
+  --green-900: #0f172a; /* Deep Slate Industrial Charcoal */
+  --green-800: #d97706; /* Construction Amber / Safety Gold */
+  --green-700: #b45309; /* Deep Amber Accent */
+  --green-100: #fef3c7; /* Light Amber Tint */
+  --ink: #0f172a;       /* High Contrast Slate Ink */
+  --muted: #64748b;     /* Slate Muted Text */
+  --line: #e2e8f0;      /* Crisp Border */
+  --surface: #ffffff;   /* Pure White Card Surface */
+  --canvas: #f8fafc;    /* Clean Canvas Background */
+  --amber: #f59e0b;     /* Vivid Construction Yellow / Amber */
+  --amber-dark: #b45309;
+  --slate-dark: #0f172a;
+  --slate-panel: #1e293b;
+  --shadow: 0 10px 25px rgba(15, 23, 42, 0.06);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse at 8% 0%, rgba(245, 158, 11, 0.07), transparent 32rem),
+    radial-gradient(ellipse at 94% 48%, rgba(217, 119, 6, 0.04), transparent 34rem),
+    linear-gradient(180deg, #ffffff 0%, var(--canvas) 25%, #f1f5f9 100%);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid rgba(217, 119, 6, 0.35);
+  outline-offset: 2px;
+}
+
+::selection {
+  color: #ffffff;
+  background: #d97706;
+}

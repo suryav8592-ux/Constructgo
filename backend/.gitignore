@@ -1,0 +1,7 @@
+.env
+.venv/
+media/
+private_uploads/
+*.sqlite3
+__pycache__/
+*.pyc
